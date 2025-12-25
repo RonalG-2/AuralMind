@@ -1,0 +1,180 @@
+# Model Configuration File
+# AuralMind - Self-Supervised Audio Classification
+# Generated: 2025-12-25
+
+project:
+  name: "AuralMind"
+  description: "Self-supervised audio emotion/risk detection using CNN + BiLSTM"
+  version: "1.0"
+  date_trained: "2025-12-17"
+  author: "Ronal Ghosh"
+
+# Dataset Information
+dataset:
+  name: "CommonVoice"
+  total_samples: 51070
+  train_split: 0.8
+  test_split: 0.2
+  audio_format: "wav"
+  sample_rate: 16000
+
+# Feature Extraction
+features:
+  extractor: "wav2vec2-large-xlsr-53"
+  feature_dim: 1024
+  model_source: "facebook/wav2vec2-large-xlsr-53"
+  preprocessing:
+    - "Noise reduction (DeepFilterNet 3)"
+    - "Normalization"
+    - "Resampling to 16kHz"
+
+# Model Architecture
+model:
+  type: "CNN + BiLSTM Encoder"
+  total_parameters: 3700000  # ~3.7M parameters
+  
+  encoder:
+    input_dim: 1024
+    output_dim: 512
+    
+    cnn:
+      layers: 3
+      channels: [64, 128, 256]
+      kernel_size: 3
+      stride: 1
+      padding: 1
+      dropout: 0.3
+      batch_norm: true
+      activation: "ReLU"
+      pooling: "MaxPool (kernel=2, stride=2)"
+    
+    lstm:
+      hidden_size: 256
+      num_layers: 2
+      bidirectional: true
+      dropout: 0.3
+      batch_first: true
+  
+  classifier:
+    type: "MLP"
+    layers: 2
+    architecture: [512, 256, 128, 5]
+    hidden_units: [256, 128]
+    num_classes: 5
+    dropout: 0.4
+    batch_norm: true
+    activation: "ReLU"
+
+# Training Configuration
+training:
+  method: "Self-supervised with iterative pseudo-labeling"
+  iterations: 3
+  target_accuracy: 0.95
+  
+  hyperparameters:
+    batch_size: 64
+    learning_rate: 0.0001
+    optimizer: "Adam"
+    weight_decay: 0.0001
+    
+    encoder_pretraining:
+      epochs: 15
+      loss_function: "TripletLoss"
+      margin: 1.0
+    
+    classifier_training:
+      epochs_per_iteration: 15
+      loss_function: "CrossEntropyLoss"
+      early_stopping: true
+      patience: 5
+  
+  augmentation:
+    enabled: false
+    techniques: []
+  
+  hardware:
+    device: "GPU (NVIDIA)"
+    mixed_precision: true  # FP16
+    cuda_version: "12.1"
+
+# Performance Metrics
+performance:
+  training:
+    accuracy: 0.9741  # 97.41%
+    f1_score_macro: 0.9798
+    f1_score_weighted: 0.9741
+    precision_macro: 0.9795
+    recall_macro: 0.9818
+  
+  test:
+    accuracy: 0.9747  # 97.47%
+    f1_score_macro: 0.9795
+    f1_score_weighted: 0.9747
+    precision_macro: 0.9797
+    recall_macro: 0.9807
+  
+  training_time: "~4 hours"
+  convergence_iteration: 2
+
+# Model Files
+model_files:
+  encoder_initial: "encoder_initial.pt"
+  encoder_iter_1: "encoder_iter_1.pt"
+  encoder_iter_2: "encoder_iter_2.pt"
+  encoder_final: "encoder_final.pt"
+  classifier_best: "classifier_best.pt"
+  
+  recommended_for_inference:
+    encoder: "encoder_final.pt"
+    classifier: "classifier_best.pt"
+
+# Intended Use
+usage:
+  primary_purpose: "Research and assistive analysis for audio emotion detection"
+  application_domains:
+    - "Mental health research"
+    - "Speech emotion recognition"
+    - "Conversational AI"
+    - "Voice-based risk assessment"
+  
+  limitations:
+    - "Not clinically validated"
+    - "Not for standalone medical diagnosis"
+    - "Dataset bias may exist"
+    - "Language-dependent (English)"
+    - "Trained on specific audio conditions"
+
+# Dependencies
+dependencies:
+  python: ">=3.11"
+  pytorch: ">=2.0.0"
+  cuda: ">=12.1"
+  key_libraries:
+    - "torch>=2.0.0"
+    - "torchaudio>=2.0.0"
+    - "transformers>=4.30.0"
+    - "numpy>=1.24.0"
+    - "scikit-learn>=1.3.0"
+    - "soundfile>=0.12.0"
+
+# License and Ethics
+license: "MIT"  # Update as needed
+ethical_considerations:
+  - "Privacy: Audio data must be handled with consent"
+  - "Bias: May not generalize to all demographics"
+  - "Clinical: Not a replacement for professional assessment"
+  - "Transparency: Model decisions should be interpretable"
+
+# Citation
+citation: |
+  @misc{auralmind2025,
+    title={AuralMind: Self-Supervised Audio Emotion Detection},
+    author={Ronal Ghosh},
+    year={2025},
+    note={Self-supervised learning with CNN + BiLSTM architecture}
+  }
+
+# Contact
+contact:
+  github: "https://github.com/your-username/DED-main"  # Update
+  email: "your.email@example.com"  # Update
